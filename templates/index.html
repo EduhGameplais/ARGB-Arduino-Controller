@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle ARGB Fans</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #121212;
+      color: #fff;
+      text-align: center;
+      padding: 2em;
+    }
+    h1 {
+      color: #00ffff;
+    }
+    .mode-buttons button {
+      margin: 0.5em;
+      padding: 0.7em 1.5em;
+      border: none;
+      background: #333;
+      color: white;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .mode-buttons button.active {
+      background: #00bcd4;
+    }
+    .color-picker {
+      margin: 1em auto;
+      display: flex;
+      justify-content: center;
+      gap: 2em;
+    }
+    input[type="color"] {
+      width: 60px;
+      height: 40px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Controladora de fan argb super pica das galaxia</h1>
+
+  <div class="mode-buttons">
+    <button onclick="setMode('static')">Static</button>
+    <button onclick="setMode('rainbow')">Rainbow</button>
+    <button onclick="setMode('rainbow smooth')">Rainbow Smooth</button>
+    <button onclick="setMode('rainbow circular')">Rainbow Circular</button>
+    <button onclick="setMode('gradient')">Gradient</button>
+    <button onclick="setMode('gradient smooth')">Gradient Smooth</button>
+  </div>
+
+  <div id="static-controls" class="color-picker" style="display:none;">
+    <input type="color" id="static-color" oninput="throttledSendStaticColor()">
+  </div>
+
+  <div id="gradient-controls" class="color-picker" style="display:none; flex-direction: column; align-items: center;">
+    <div id="gradient-colors-container" style="display: flex; gap: 1em; flex-wrap: wrap;"></div>
+    <button onclick="addGradientColor()" style="margin-top: 1em; padding: 0.5em;">+ Adicionar Cor</button>
+  </div>
+
+
+  <script>
+  let currentMode = "";
+
+  function setMode(mode) {
+  fetch(`/set_mode/${mode}`, { method: "POST" });
+
+  document.querySelectorAll(".mode-buttons button").forEach(btn => {
+      btn.classList.remove("active");
+      if (btn.textContent.toLowerCase() == mode) {
+        btn.classList.add("active");
+      }
+    });
+
+    // Mostrar os controles de cor
+    const isGradient = mode === "gradient" || mode === "gradient smooth";
+    document.getElementById("gradient-controls").style.display = isGradient ? "flex" : "none";
+    document.getElementById("config-gradient").style.display = isGradient ? "block" : "none";
+
+
+    // Mostrar configurações específicas do modo
+    document.getElementById("config-static").style.display = (mode === "static") ? "block" : "none";
+    document.getElementById("config-gradient").style.display = (mode === "gradient") ? "block" : "none";
+
+    const rainbowModes = ["rainbow", "rainbow smooth", "rainbow circular"];
+    document.getElementById("config-rainbow").style.display = rainbowModes.includes(mode) ? "block" : "none";
+    document.getElementById("rainbow-circular-extra").style.display = (mode === "rainbow circular") ? "block" : "none";
+
+    currentMode = mode;
+  }
+
+  function hexToRgb(hex) {
+    const bigint = parseInt(hex.slice(1), 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return [r, g, b];
+  }
+
+  function throttle(func, limitMs) {
+    let lastCall = 0;
+    let scheduled = null;
+
+    return function (...args) {
+      const now = Date.now();
+
+      if (now - lastCall >= limitMs) {
+        lastCall = now;
+        func.apply(this, args);
+      } else {
+        clearTimeout(scheduled);
+        scheduled = setTimeout(() => {
+          lastCall = Date.now();
+          func.apply(this, args);
+        }, limitMs - (now - lastCall));
+      }
+    };
+  }
+
+  const throttledSendStaticColor = throttle(() => {
+    const hex = document.getElementById("static-color").value;
+    const [r, g, b] = hexToRgb(hex);
+    fetch(`/set_leds_colour/${r}/${g}/${b}`);
+  }, 10);
+
+  const throttledSendGradientColors = throttle(() => {
+    const colorInputs = document.querySelectorAll("#gradient-colors-container input[type='color']");
+    const colors = Array.from(colorInputs).map(input => hexToRgb(input.value));
+    if (colors.length < 2) return;
+
+    fetch(`/set_gradient_colours`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(colors)
+    });
+  }, 50);
+
+  window.onload = () => setMode("static");
+
+  function addGradientColor(defaultValue = "#ffffff") {
+    const container = document.getElementById("gradient-colors-container");
+    const input = document.createElement("input");
+    input.type = "color";
+    input.value = defaultValue;
+    input.oninput = throttledSendGradientColors;
+    container.appendChild(input);
+    throttledSendGradientColors();
+  }
+</script>
+
+<div id="mode-configs" style="margin-top: 2em;">
+  <!-- Static Mode Config -->
+  <div id="config-static" style="display:none;">
+    <h3>Configurações - Static</h3>
+    <label>
+      <input type="checkbox" id="static-circular" onchange="sendStaticConfig()">
+      Modo Circular
+    </label><br><br>
+    <label>
+      Velocidade de Giro:
+      <input type="range" id="static-speed" min="1" max="100" oninput="sendStaticConfig()">
+    </label>
+  </div>
+
+  <!-- Rainbow Config (aplica a todos) -->
+  <div id="config-rainbow" style="display:none;">
+    <h3>Configurações - Rainbow</h3>
+    <label>
+      Velocidade da Animação:
+      <input type="range" id="rainbow-speed" min="1" max="100" oninput="sendRainbowConfig()">
+    </label><br><br>
+    <div id="rainbow-circular-extra" style="display:none;">
+      <label>
+        Velocidade de Giro:
+        <input type="range" id="rainbow-giro" min="1" max="100" oninput="sendRainbowConfig()">
+      </label>
+    </div>
+  </div>
+
+  <!-- Gradient Config -->
+  <div id="config-gradient" style="display:none;">
+    <h3>Configurações - Gradiente</h3>
+    <label>
+      <input type="checkbox" id="gradient-circular" onchange="sendGradientConfig()">
+      Modo Circular
+    </label>
+  </div>
+</div>
+
+</body>
+</html>
