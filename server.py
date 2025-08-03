@@ -4,7 +4,7 @@ from flask import Flask, render_template, request
 from controller import ARGBFanController
 import json
 
-from effects import gradient, rainbow
+from effects import audio, gradient, rainbow, screen
 
 app = Flask(__name__)
 
@@ -69,6 +69,12 @@ def modes_loop():
                 gradient.default(fan, gradient_colours, 2)
             case "gradient smooth":
                 gradient.smooth(fan, gradient_colours, 2)
+            case "screen":
+                screen.update(fan)
+            case "microfone":
+                audio.microfone(fan,255,255,255)
+            case "audio pc":
+                audio.audio(fan)
             
 
 threading.Thread(target=modes_loop).start()

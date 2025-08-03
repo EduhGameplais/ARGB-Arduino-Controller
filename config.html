@@ -1,0 +1,38 @@
+<div id="mode-configs" style="margin-top: 2em;">
+  <!-- Static Mode Config -->
+  <div id="config-static" style="display:none;">
+    <h3>Configurações - Static</h3>
+    <label>
+      <input type="checkbox" id="static-circular" onchange="sendStaticConfig()">
+      Modo Circular
+    </label><br><br>
+    <label>
+      Velocidade de Giro:
+      <input type="range" id="static-speed" min="1" max="100" oninput="sendStaticConfig()">
+    </label>
+  </div>
+
+  <!-- Rainbow Config (aplica a todos) -->
+  <div id="config-rainbow" style="display:none;">
+    <h3>Configurações - Rainbow</h3>
+    <label>
+      Velocidade da Animação:
+      <input type="range" id="rainbow-speed" min="1" max="100" oninput="sendRainbowConfig()">
+    </label><br><br>
+    <div id="rainbow-circular-extra" style="display:none;">
+      <label>
+        Velocidade de Giro:
+        <input type="range" id="rainbow-giro" min="1" max="100" oninput="sendRainbowConfig()">
+      </label>
+    </div>
+  </div>
+
+  <!-- Gradient Config -->
+  <div id="config-gradient" style="display:none;">
+    <h3>Configurações - Gradiente</h3>
+    <label>
+      <input type="checkbox" id="gradient-circular" onchange="sendGradientConfig()">
+      Modo Circular
+    </label>
+  </div>
+</div>

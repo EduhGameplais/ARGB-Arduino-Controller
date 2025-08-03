@@ -51,6 +51,8 @@
     <button onclick="setMode('rainbow circular')">Rainbow Circular</button>
     <button onclick="setMode('gradient')">Gradient</button>
     <button onclick="setMode('gradient smooth')">Gradient Smooth</button>
+    <button onclick="setMode('microfone')">Microfone</button>
+    <button onclick="setMode('audio pc')">Audio PC</button>
   </div>
 
   <div id="static-controls" class="color-picker" style="display:none;">
@@ -83,7 +85,7 @@
 
 
     // Mostrar configurações específicas do modo
-    document.getElementById("config-static").style.display = (mode === "static") ? "block" : "none";
+    document.getElementById("static-controls").style.display = (mode === "static") ? "block" : "none";
     document.getElementById("config-gradient").style.display = (mode === "gradient") ? "block" : "none";
 
     const rainbowModes = ["rainbow", "rainbow smooth", "rainbow circular"];
@@ -141,7 +143,7 @@
     });
   }, 50);
 
-  window.onload = () => setMode("static");
+  window.onload = () => {setMode("static");};
 
   function addGradientColor(defaultValue = "#ffffff") {
     const container = document.getElementById("gradient-colors-container");
@@ -157,39 +159,15 @@
 <div id="mode-configs" style="margin-top: 2em;">
   <!-- Static Mode Config -->
   <div id="config-static" style="display:none;">
-    <h3>Configurações - Static</h3>
-    <label>
-      <input type="checkbox" id="static-circular" onchange="sendStaticConfig()">
-      Modo Circular
-    </label><br><br>
-    <label>
-      Velocidade de Giro:
-      <input type="range" id="static-speed" min="1" max="100" oninput="sendStaticConfig()">
-    </label>
+    
   </div>
 
   <!-- Rainbow Config (aplica a todos) -->
   <div id="config-rainbow" style="display:none;">
-    <h3>Configurações - Rainbow</h3>
-    <label>
-      Velocidade da Animação:
-      <input type="range" id="rainbow-speed" min="1" max="100" oninput="sendRainbowConfig()">
-    </label><br><br>
-    <div id="rainbow-circular-extra" style="display:none;">
-      <label>
-        Velocidade de Giro:
-        <input type="range" id="rainbow-giro" min="1" max="100" oninput="sendRainbowConfig()">
-      </label>
-    </div>
   </div>
 
   <!-- Gradient Config -->
   <div id="config-gradient" style="display:none;">
-    <h3>Configurações - Gradiente</h3>
-    <label>
-      <input type="checkbox" id="gradient-circular" onchange="sendGradientConfig()">
-      Modo Circular
-    </label>
   </div>
 </div>
 
